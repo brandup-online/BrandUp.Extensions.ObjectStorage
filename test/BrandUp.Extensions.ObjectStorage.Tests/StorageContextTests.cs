@@ -392,7 +392,7 @@ public class StorageContextTests
     }
 
     [Fact]
-    public void ValidateOnStart_False_DefersValidationToFirstUse()
+    public async Task ValidateOnStart_False_DefersValidationToFirstUse()
     {
         var services = new ServiceCollection();
 
@@ -403,9 +403,9 @@ public class StorageContextTests
 
         // Host start does not touch the options: either no startup validator was registered at all,
         // or it has nothing to validate for this connection.
-        var startupValidator = sp.GetService<IStartupValidator>();
+        var startupValidator = sp.GetService<IAsyncStartupValidator>();
         if (startupValidator is not null)
-            startupValidator.Validate();
+            await startupValidator.ValidateAsync(TestContext.Current.CancellationToken);
 
         // Validation still guards actual use.
         Assert.Throws<OptionsValidationException>(() =>
@@ -413,15 +413,15 @@ public class StorageContextTests
     }
 
     [Fact]
-    public void ValidateOnStart_Default_FailsEagerly()
+    public async Task ValidateOnStart_Default_FailsEagerly()
     {
         var services = new ServiceCollection();
         services.AddObjectStorage<MediaStorage>(o => { });
 
         using var sp = services.BuildServiceProvider();
 
-        var startupValidator = sp.GetRequiredService<IStartupValidator>();
-        Assert.Throws<OptionsValidationException>(startupValidator.Validate);
+        var startupValidator = sp.GetRequiredService<IAsyncStartupValidator>();
+        await Assert.ThrowsAsync<OptionsValidationException>(async () => await startupValidator.ValidateAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
