@@ -415,7 +415,7 @@ await bucket.UpdateSettingsAsync(s =>
 | `DeleteOneAsync(TKey, CancellationToken)` | Удалить объект. `false` если не существовал. |
 | `CopyToAsync(TKey, target, TTargetKey, TTargetMetadata, [UploadOptions], CancellationToken)` | Серверная копия объекта в другой бакет (или в этот же) без трафика через приложение. Метаданные заменяются целиком, тип метаданных и тип ключа у цели могут быть свои. `false` если исходного объекта нет. См. [Копирование объектов](#копирование-объектов). |
 | `ListAsync(keyPrefix?, CancellationToken)` | Листинг объектов (`IAsyncEnumerable<ObjectListItem>`): сырой ключ, размер, ETag, дата. Типизированный бакет видит только объекты своего префикса маппинга; метаданные в листинг не входят (у S3 это отдельный запрос на объект), типизированный ключ из строки не восстанавливается. Наследуется от `IObjectBucket` — доступен и на сыром бакете. |
-| `GetPresignedReadUrlAsync(TKey, TimeSpan, CancellationToken)` | Временная публичная ссылка на скачивание. |
+| `GetPresignedReadUrlAsync(TKey, TimeSpan, [contentType], CancellationToken)` | Временная публичная ссылка на скачивание. Если задан `contentType`, хранилище ответит с ним, а не с типом, указанным при загрузке; сам объект не меняется. |
 | `GetPresignedWriteUrlAsync(TKey, TimeSpan, contentType?, CancellationToken)` | Временная ссылка на заливку HTTP PUT. Если задан `contentType`, клиент обязан прислать тот же заголовок. Объект, залитый по такой ссылке, не несёт метаданных — свойства читаются дефолтными. |
 
 ```csharp

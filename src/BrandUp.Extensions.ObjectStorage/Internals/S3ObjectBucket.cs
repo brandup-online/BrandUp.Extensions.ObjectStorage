@@ -129,8 +129,8 @@ internal class S3ObjectBucket<TMetadata, TKey>(IS3Client client, ObjectMapping m
             options, cancellationToken);
     }
 
-    public Task<Uri> GetPresignedReadUrlAsync(TKey objectId, TimeSpan expiresIn, CancellationToken cancellationToken = default)
-        => Client.GetPresignedUrlAsync(Name, GetObjectKey(objectId), expiresIn, forWrite: false, contentType: null, cancellationToken);
+    public Task<Uri> GetPresignedReadUrlAsync(TKey objectId, TimeSpan expiresIn, string? contentType, CancellationToken cancellationToken = default)
+        => Client.GetPresignedUrlAsync(Name, GetObjectKey(objectId), expiresIn, forWrite: false, contentType, cancellationToken);
 
     public Task<Uri> GetPresignedWriteUrlAsync(TKey objectId, TimeSpan expiresIn, string? contentType = null, CancellationToken cancellationToken = default)
         => Client.GetPresignedUrlAsync(Name, GetObjectKey(objectId), expiresIn, forWrite: true, contentType, cancellationToken);

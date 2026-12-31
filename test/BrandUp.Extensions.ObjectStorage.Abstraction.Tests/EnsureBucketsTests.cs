@@ -221,7 +221,7 @@ public class EnsureBucketsTests
         public Task<ObjectItem<TMetadata>> UploadAsync(Guid objectId, TMetadata metadata, Stream content, UploadOptions? options, CancellationToken cancellationToken = default)
             => throw new NotSupportedException();
 
-        public Task<Uri> GetPresignedReadUrlAsync(Guid objectId, TimeSpan expiresIn, CancellationToken cancellationToken = default)
+        public Task<Uri> GetPresignedReadUrlAsync(Guid objectId, TimeSpan expiresIn, string? contentType, CancellationToken cancellationToken = default)
             => throw new NotSupportedException();
 
         public Task<Uri> GetPresignedWriteUrlAsync(Guid objectId, TimeSpan expiresIn, string? contentType = null, CancellationToken cancellationToken = default)

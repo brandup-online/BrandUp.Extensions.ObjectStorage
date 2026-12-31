@@ -507,6 +507,17 @@ public class MinioStorageTests(MinioFixture fixture) : IClassFixture<MinioFixtur
             Assert.Equal(payload, await response.Content.ReadAsByteArrayAsync());
             Assert.Equal("text/plain", response.Content.Headers.ContentType?.MediaType);
 
+            // The link may override the content type; the object keeps its own. Players read media by ranges.
+            using var typedRequest = new HttpRequestMessage(HttpMethod.Get, await bucket.GetPresignedReadUrlAsync(id, TimeSpan.FromMinutes(5), "audio/ogg"));
+            typedRequest.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(0, 1);
+            using var typed = await http.SendAsync(typedRequest);
+            Assert.Equal(System.Net.HttpStatusCode.PartialContent, typed.StatusCode);
+            Assert.Equal("audio/ogg", typed.Content.Headers.ContentType?.MediaType);
+            Assert.Equal(payload[..2], await typed.Content.ReadAsByteArrayAsync());
+
+            using var untouched = await http.GetAsync(readUrl);
+            Assert.Equal("text/plain", untouched.Content.Headers.ContentType?.MediaType);
+
             // Write: the client uploads via presigned PUT; the object is then read through the library,
             // metadata is absent — properties come back as defaults (schema-tolerant read).
             var writeId = Guid.NewGuid();

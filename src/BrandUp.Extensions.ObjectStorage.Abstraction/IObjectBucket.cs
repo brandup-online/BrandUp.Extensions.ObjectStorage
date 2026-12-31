@@ -62,7 +62,15 @@ public interface IObjectBucket<TMetadata, TKey> : IObjectBucket
         => UploadAsync(objectId, metadata, content, options: null, cancellationToken);
 
     /// <summary>Temporary public link for downloading the object, valid for <paramref name="expiresIn"/>.</summary>
-    Task<Uri> GetPresignedReadUrlAsync(TKey objectId, TimeSpan expiresIn, CancellationToken cancellationToken = default);
+    Task<Uri> GetPresignedReadUrlAsync(TKey objectId, TimeSpan expiresIn, CancellationToken cancellationToken = default)
+        => GetPresignedReadUrlAsync(objectId, expiresIn, contentType: null, cancellationToken);
+
+    /// <summary>
+    /// Temporary public link for downloading the object, valid for <paramref name="expiresIn"/>. When
+    /// <paramref name="contentType"/> is set the storage responds with it instead of the <c>Content-Type</c>
+    /// the object was uploaded with; the object itself does not change.
+    /// </summary>
+    Task<Uri> GetPresignedReadUrlAsync(TKey objectId, TimeSpan expiresIn, string? contentType, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Temporary public link for uploading the object via HTTP PUT, valid for <paramref name="expiresIn"/>.

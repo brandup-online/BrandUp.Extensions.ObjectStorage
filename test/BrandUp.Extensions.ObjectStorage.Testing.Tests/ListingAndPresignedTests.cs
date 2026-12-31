@@ -117,6 +117,11 @@ public class ListingAndPresignedTests
             Assert.Contains($"photos/{id:d}", Uri.UnescapeDataString(read.AbsoluteUri));
             Assert.Contains("verb=GET", read.Query);
             Assert.Contains("expires=300", read.Query);
+            Assert.DoesNotContain("content-type", read.Query);
+
+            var typed = await storage.Photos.GetPresignedReadUrlAsync(id, TimeSpan.FromMinutes(5), "audio/ogg");
+            Assert.Contains("verb=GET", typed.Query);
+            Assert.Contains("content-type=audio%2Fogg", typed.Query);
 
             Assert.Contains("verb=PUT", write.Query);
             Assert.Contains("content-type=image%2Fjpeg", write.Query);
@@ -124,6 +129,20 @@ public class ListingAndPresignedTests
             await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
                 () => storage.Photos.GetPresignedReadUrlAsync(id, TimeSpan.Zero));
         }
+    }
+
+    [Fact]
+    public async Task PresignedReadUrl_WithoutContentType_CallableOnFakeClass()
+    {
+        // Typed as the class on purpose: a default interface method would not be visible here.
+        FakeObjectBucket<PhotoMetadata, Guid> bucket = new("media", "photos", new FakeObjectStore());
+        var id = Guid.NewGuid();
+        var expiresIn = TimeSpan.FromMinutes(5);
+
+        var expected = await bucket.GetPresignedReadUrlAsync(id, expiresIn, contentType: null);
+
+        Assert.Equal(expected, await bucket.GetPresignedReadUrlAsync(id, expiresIn));
+        Assert.Equal(expected, await bucket.GetPresignedReadUrlAsync(id, expiresIn, CancellationToken.None));
     }
 
     public class PhotoMetadata : IObjectMetadata { }

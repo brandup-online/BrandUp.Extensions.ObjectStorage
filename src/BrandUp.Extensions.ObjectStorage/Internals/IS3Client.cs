@@ -17,6 +17,11 @@ internal interface IS3Client
         string targetBucketName, string targetObjectKey,
         IDictionary<string, string> metadata, UploadOptions? options, CancellationToken cancellationToken);
     IAsyncEnumerable<ObjectListItem> ListObjectsAsync(string bucketName, string? prefix, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// <paramref name="contentType"/> of a write link is the header the uploader must send; of a read link —
+    /// the header the storage responds with.
+    /// </summary>
     Task<Uri> GetPresignedUrlAsync(string bucketName, string objectKey, TimeSpan expiresIn, bool forWrite, string? contentType, CancellationToken cancellationToken);
 
     // Bucket operations

@@ -124,8 +124,12 @@ public class FakeObjectBucket<TMetadata, TKey>(string name, string? prefix, Fake
         return CreateItem(objectId, Store.GetObject(Name, key)!, metadata);
     }
 
+    // The interface default is not callable through the class, so the short overload is declared here as well.
     public Task<Uri> GetPresignedReadUrlAsync(TKey objectId, TimeSpan expiresIn, CancellationToken cancellationToken = default)
-        => Task.FromResult(FakePresignedUrl(objectId, expiresIn, write: false, contentType: null));
+        => GetPresignedReadUrlAsync(objectId, expiresIn, contentType: null, cancellationToken);
+
+    public Task<Uri> GetPresignedReadUrlAsync(TKey objectId, TimeSpan expiresIn, string? contentType, CancellationToken cancellationToken = default)
+        => Task.FromResult(FakePresignedUrl(objectId, expiresIn, write: false, contentType));
 
     public Task<Uri> GetPresignedWriteUrlAsync(TKey objectId, TimeSpan expiresIn, string? contentType = null, CancellationToken cancellationToken = default)
         => Task.FromResult(FakePresignedUrl(objectId, expiresIn, write: true, contentType));
@@ -140,7 +144,7 @@ public class FakeObjectBucket<TMetadata, TKey>(string name, string? prefix, Fake
 
         var url = $"https://fake.objectstorage.local/{Name}/{escapedKey}" +
             $"?verb={(write ? "PUT" : "GET")}&expires={(long)expiresIn.TotalSeconds}";
-        if (contentType is not null)
+        if (!string.IsNullOrEmpty(contentType))
             url += $"&content-type={Uri.EscapeDataString(contentType)}";
 
         return new Uri(url);

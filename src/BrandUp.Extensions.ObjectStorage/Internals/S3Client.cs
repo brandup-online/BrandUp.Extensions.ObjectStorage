@@ -709,8 +709,13 @@ internal class S3Client : IS3Client, IDisposable
             Expires = DateTime.UtcNow.Add(expiresIn)
         };
 
-        if (forWrite && !string.IsNullOrEmpty(contentType))
-            request.ContentType = contentType;
+        if (!string.IsNullOrEmpty(contentType))
+        {
+            if (forWrite)
+                request.ContentType = contentType;
+            else
+                request.ResponseHeaderOverrides.ContentType = contentType;
+        }
 
         // The SDK presigns for HTTPS by default; follow the scheme of the configured endpoint (MinIO is
         // typically plain http in development).
